@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор дробей и смешанных чисел</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 700px;
+    margin: 36px auto;
+    padding: 0 16px 48px;
+    background: #141417;
+    color: #f4f4f5;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  .lead { color: #a1a1aa; margin: 0 0 18px; }
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .examples button {
+    background: #27272a;
+    color: #e4e4e7;
+    border: 1px solid #3f3f46;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .examples button:hover { border-color: #60a5fa; color: #fff; }
+  .calc-card {
+    background: #1f1f24;
+    border: 1px solid #2e2e36;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .text-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .text-row input {
+    flex: 1;
+    min-width: 190px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid #3f3f46;
+    background: #141417;
+    color: #fff;
+  }
+  .text-row input:focus,
+  .whole-wrap input:focus,
+  .fraction input:focus {
+    outline: none;
+    border-color: #60a5fa;
+  }
+  .calc-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mixed {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #18181d;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #2a2a32;
+  }
+  .whole-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .whole-wrap input {
+    width: 64px;
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    border: 1px solid #3f3f46;
+    background: #141417;
+    color: #fbbf24;
+    font-weight: 600;
+  }
+  .hint {
+    font-size: 0.75rem;
+    color: #9ca3af;
+  }
+  .fraction {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 84px;
+  }
+  .fraction input {
+    width: 100%;
+    text-align: center;
+    padding: 7px 6px;
+    font-size: 1.05rem;
+    border-radius: 8px;
+    border: 1px solid #3f3f46;
+    background: #141417;
+    color: #fff;
+  }
+  .line {
+    width: 100%;
+    height: 2px;
+    background: #71717a;
+  }
+  select {
+    padding: 10px;
+    font-size: 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #3f3f46;
+    background: #141417;
+    color: #38bdf8;
+    cursor: pointer;
+  }
+  .calc-btn {
+    margin-top: 18px;
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+  }
+  .calc-btn:hover { background: #1d4ed8; }
+  .result-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #141417;
+    border: 1px solid #2e2e36;
+  }
+  .res-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .res-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.45rem;
+    font-weight: 700;
+  }
+  .res-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+    font-size: 1.1rem;
+  }
+  .res-frac span:first-child {
+    border-bottom: 2px solid #f4f4f5;
+    padding: 0 6px 2px;
+  }
+  .res-frac span:last-child {
+    padding: 2px 6px 0;
+  }
+  .res-extra {
+    color: #a1a1aa;
+    font-size: 0.92rem;
+  }
+  .error {
+    color: #f87171;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+  <h1>Калькулятор дробей</h1>
+  <p class="lead">Можно писать словами: <b>«2 целых 1/3»</b>, <b>«1 целая 1/2»</b> или просто <b>«3/4»</b>. Также работают поля ниже.</p>
+
+  <div class="examples">
+    <button type="button" onclick="setTextExample('2 целых 1/3', '+', '1 целая 1/2')">2 целых 1/3 + 1 целая 1/2</button>
+    <button type="button" onclick="setTextExample('3 целых 1/4', '-', '1 целая 2/3')">3 целых 1/4 − 1 целая 2/3</button>
+    <button type="button" onclick="setTextExample('1 целая 1/2', '*', '2 целых 2/5')">1 целая 1/2 × 2 целых 2/5</button>
+    <button type="button" onclick="setTextExample('5 целых 1/4', '/', '3/4')">5 целых 1/4 ÷ 3/4</button>
+  </div>
+
+  <div class="calc-card">
+    <div class="text-row">
+      <input type="text" id="t1" value="2 целых 1/3" placeholder="Например: 2 целых 1/3" oninput="syncFromText()">
+      <select id="op" aria-label="Действие" onchange="calculate()">
+        <option value="+">+</option>
+        <option value="-">−</option>
+        <option value="*">×</option>
+        <option value="/">÷</option>
+      </select>
+      <input type="text" id="t2" value="1 целая 1/2" placeholder="Например: 1 целая 1/2" oninput="syncFromText()">
+    </div>
+
+    <div class="calc-row">
+      <div class="mixed">
+        <div class="whole-wrap">
+          <input type="number" id="w1" value="2" aria-label="Целая часть первой дроби" oninput="syncFromBoxes()">
+          <span class="hint">целых</span>
+        </div>
+        <div class="fraction">
+          <input type="number" id="n1" value="1" aria-label="Числитель первой дроби" oninput="syncFromBoxes()">
+          <div class="line"></div>
+          <input type="number" id="d1" value="3" aria-label="Знаменатель первой дроби" oninput="syncFromBoxes()">
+        </div>
+      </div>
+
+      <div class="mixed">
+        <div class="whole-wrap">
+          <input type="number" id="w2" value="1" aria-label="Целая часть второй дроби" oninput="syncFromBoxes()">
+          <span class="hint">целых</span>
+        </div>
+        <div class="fraction">
+          <input type="number" id="n2" value="1" aria-label="Числитель второй дроби" oninput="syncFromBoxes()">
+          <div class="line"></div>
+          <input type="number" id="d2" value="2" aria-label="Знаменатель второй дроби" oninput="syncFromBoxes()">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="calc-btn" onclick="calculate()">Посчитать</button>
+
+    <div class="result-box" id="result"></div>
+  </div>
+
+  <script>
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    // Разбирает строки вроде "2 целых 1/3", "1 целая 1/2", "2 1/3", "3/4" или "5"
+    function parseRussianFraction(raw) {
+      const s = raw.trim().toLowerCase().replace(/,/g, '.');
+      if (!s) {
+        return { ok: true, w: 0, n: 0, d: 1 };
+      }
+
+      // Вариант со словами: "2 целых 1/3", "1 целая 1/2", "0 целых 3/4" или просто "2 целых"
+      const wordMatch = s.match(/^([+-]?\d+)\s*цел(?:ая|ых|ое|ую)?(?:\s*(?:и\s*)?([+-]?\d+)\s*\/\s*([+-]?\d+))?$/);
+      if (wordMatch) {
+        const w = parseInt(wordMatch[1], 10);
+        const n = wordMatch[2] !== undefined ? parseInt(wordMatch[2], 10) : 0;
+        const d = wordMatch[3] !== undefined ? parseInt(wordMatch[3], 10) : 1;
+        return { ok: true, w, n, d };
+      }
+
+      // Вариант смешанного числа без слов: "2 1/3"
+      const mixedMatch = s.match(/^([+-]?\d+)\s+([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+      if (mixedMatch) {
+        return {
+          ok: true,
+          w: parseInt(mixedMatch[1], 10),
+          n: parseInt(mixedMatch[2], 10),
+          d: parseInt(mixedMatch[3], 10)
+        };
+      }
+
+      // Вариант обычной дроби: "3/4"
+      const fracMatch = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+      if (fracMatch) {
+        return {
+          ok: true,
+          w: 0,
+          n: parseInt(fracMatch[1], 10),
+          d: parseInt(fracMatch[2], 10)
+        };
+      }
+
+      // Вариант просто целого числа: "5"
+      const intMatch = s.match(/^[+-]?\d+$/);
+      if (intMatch) {
+        return {
+          ok: true,
+          w: parseInt(s, 10),
+          n: 0,
+          d: 1
+        };
+      }
+
+      return { ok: false };
+    }
+
+    function formatRussian(w, n, d) {
+      const parts = [];
+      if (w !== 0) {
+        const absW = Math.abs(w);
+        const lastTwo = absW % 100;
+        const lastOne = absW % 10;
+        let word = 'целых';
+        if (lastTwo < 11 || lastTwo > 19) {
+          if (lastOne === 1) word = 'целая';
+          else if (lastOne >= 2 && lastOne <= 4) word = 'целые';
+        }
+        parts.push(`${w} ${word}`);
+      }
+      if (n !== 0) {
+        parts.push(`${n}/${d}`);
+      }
+      return parts.length ? parts.join(' ') : '0';
+    }
+
+    function syncFromText() {
+      const p1 = parseRussianFraction(document.getElementById('t1').value);
+      const p2 = parseRussianFraction(document.getElementById('t2').value);
+      if (p1.ok) {
+        document.getElementById('w1').value = p1.w;
+        document.getElementById('n1').value = p1.n;
+        document.getElementById('d1').value = p1.d;
+      }
+      if (p2.ok) {
+        document.getElementById('w2').value = p2.w;
+        document.getElementById('n2').value = p2.n;
+        document.getElementById('d2').value = p2.d;
+      }
+      calculate();
+    }
+
+    function syncFromBoxes() {
+      const w1 = parseInt(document.getElementById('w1').value, 10) || 0;
+      const n1 = parseInt(document.getElementById('n1').value, 10) || 0;
+      const d1 = parseInt(document.getElementById('d1').value, 10) || 1;
+
+      const w2 = parseInt(document.getElementById('w2').value, 10) || 0;
+      const n2 = parseInt(document.getElementById('n2').value, 10) || 0;
+      const d2 = parseInt(document.getElementById('d2').value, 10) || 1;
+
+      document.getElementById('t1').value = formatRussian(w1, n1, d1);
+      document.getElementById('t2').value = formatRussian(w2, n2, d2);
+      calculate();
+    }
+
+    function setTextExample(text1, op, text2) {
+      document.getElementById('t1').value = text1;
+      document.getElementById('op').value = op;
+      document.getElementById('t2').value = text2;
+      syncFromText();
+    }
+
+    function toImproper(whole, num, den) {
+      const sign = whole < 0 || num < 0 ? -1 : 1;
+      const absWhole = Math.abs(whole);
+      const absNum = Math.abs(num);
+      return {
+        num: sign * (absWhole * den + absNum),
+        den: den
+      };
+    }
+
+    function calculate() {
+      const p1 = parseRussianFraction(document.getElementById('t1').value);
+      const p2 = parseRussianFraction(document.getElementById('t2').value);
+      const op = document.getElementById('op').value;
+      const box = document.getElementById('result');
+
+      if (!p1.ok || !p2.ok) {
+        box.innerHTML = '<div class="error">Не удалось распознать запись. Напишите например: «2 целых 1/3» или «3/4».</div>';
+        return;
+      }
+
+      if (p1.d === 0 || p2.d === 0) {
+        box.innerHTML = '<div class="error">Знаменатель не может быть равен нулю.</div>';
+        return;
+      }
+
+      const f1 = toImproper(p1.w, p1.n, p1.d);
+      const f2 = toImproper(p2.w, p2.n, p2.d);
+
+      let num, den;
+      if (op === '+') {
+        num = f1.num * f2.den + f2.num * f1.den;
+        den = f1.den * f2.den;
+      } else if (op === '-') {
+        num = f1.num * f2.den - f2.num * f1.den;
+        den = f1.den * f2.den;
+      } else if (op === '*') {
+        num = f1.num * f2.num;
+        den = f1.den * f2.den;
+      } else {
+        if (f2.num === 0) {
+          box.innerHTML = '<div class="error">Деление на ноль невозможно.</div>';
+          return;
+        }
+        num = f1.num * f2.den;
+        den = f1.den * f2.num;
+      }
+
+      if (den < 0) {
+        num = -num;
+        den = -den;
+      }
+
+      if (num === 0) {
+        box.innerHTML = '<div class="res-top"><div class="res-main">= 0</div><div class="res-extra">Десятичная: 0</div></div>';
+        return;
+      }
+
+      const divisor = gcd(num, den);
+      const sNum = num / divisor;
+      const sDen = den / divisor;
+
+      const sign = sNum < 0 ? '−' : '';
+      const absNum = Math.abs(sNum);
+      const whole = Math.floor(absNum / sDen);
+      const rem = absNum % sDen;
+
+      let fracHtml = '';
+      if (rem === 0) {
+        fracHtml = `<span>${sign}${whole}</span>`;
+      } else if (whole > 0) {
+        fracHtml = `<span>${sign}${whole}</span><span class="res-frac"><span>${rem}</span><span>${sDen}</span></span>`;
+      } else {
+        fracHtml = `<span class="res-frac"><span>${sign}${absNum}</span><span>${sDen}</span></span>`;
+      }
+
+      const decimal = Number((sNum / sDen).toFixed(6));
+
+      box.innerHTML = `
+        <div class="res-top">
+          <div class="res-main">= ${fracHtml}</div>
+          <div class="res-extra">
+            Дробь: ${sNum}/${sDen}<br>
+            Десятичная: ${decimal}
+          </div>
+        </div>
+      `;
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
